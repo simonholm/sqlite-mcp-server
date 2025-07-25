@@ -1,0 +1,66 @@
+{
+  "server": {
+    "name": "sqlite-mcp-server",
+    "version": "1.0.0",
+    "protocol_version": "2024-11-05"
+  },
+  "database": {
+    "directory": "./databases",
+    "max_connections": 10,
+    "timeout_seconds": 30,
+    "pragma_settings": {
+      "journal_mode": "WAL",
+      "synchronous": "NORMAL",
+      "cache_size": 10000,
+      "foreign_keys": "ON",
+      "temp_store": "MEMORY",
+      "mmap_size": 268435456
+    }
+  },
+  "security": {
+    "validate_names": true,
+    "validate_paths": true,
+    "max_query_results": 1000,
+    "allowed_operations": [
+      "create_database",
+      "execute_sql", 
+      "query_sql",
+      "list_tables",
+      "describe_table",
+      "import_csv",
+      "export_csv",
+      "backup_database"
+    ]
+  },
+  "logging": {
+    "level": "INFO",
+    "audit_log": "./audit.jsonl",
+    "enable_performance_logging": true,
+    "log_sql_queries": false,
+    "sanitize_logs": true
+  },
+  "csv": {
+    "max_file_size_mb": 100,
+    "default_encoding": "utf-8",
+    "chunk_size": 1000,
+    "validate_headers": true
+  },
+  "export": {
+    "default_format": "json",
+    "include_metadata": true,
+    "max_export_rows": 10000,
+    "timestamp_format": "iso"
+  },
+  "performance": {
+    "query_timeout_seconds": 60,
+    "import_timeout_seconds": 300,
+    "backup_timeout_seconds": 120,
+    "max_memory_mb": 512
+  },
+  "development": {
+    "debug_mode": false,
+    "verbose_errors": false,
+    "enable_sql_explain": false,
+    "profile_queries": false
+  }
+}

@@ -1,0 +1,65 @@
+# .gitignore for SQLite MCP Server
+
+# Database files (but keep examples)
+*.db
+*.sqlite
+*.sqlite3
+
+# But keep example database in examples/
+!examples/*.db
+
+# Python cache
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+
+# Virtual environments
+.env
+.venv
+env/
+venv/
+ENV/
+env.bak/
+venv.bak/
+
+# IDE files
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS files
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+
+# Logs
+*.log
+
+# Temporary files
+*.tmp
+*.temp
+
+# Backup files
+*.bak
+*.backup
+
+# CSV data files (usually data, not code)
+*.csv
+
+# But keep example CSV files
+!examples/*.csv
+
+# Configuration files with sensitive data
+config.local.json
+.env.local
+
+# Test outputs
+test_output/
+temp_test_files/

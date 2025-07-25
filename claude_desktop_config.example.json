@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "filesystem": {
+      "command": "npx",
+      "args": ["-y", "@modelcontextprotocol/server-filesystem", "/your/workspace/path"]
+    },
+    "sqlite": {
+      "command": "python",
+      "args": ["/path/to/sqlite_mcp_server.py", "/path/to/databases"]
+    }
+  }
+}

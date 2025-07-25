@@ -1,0 +1,50 @@
+version: '3.8'
+
+services:
+  sqlite-mcp-server:
+    build: .
+    container_name: sqlite-mcp-server
+    volumes:
+      - ./databases:/app/databases
+      - ./logs:/app/logs
+      - ./exports:/app/exports
+      - ./config:/app/config:ro
+    environment:
+      - SQLITE_MCP_DB_DIR=/app/databases
+      - SQLITE_MCP_LOG_LEVEL=INFO
+      - SQLITE_MCP_AUDIT_LOG=/app/logs/audit.jsonl
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "python", "-c", "import sqlite3; conn = sqlite3.connect(':memory:'); conn.close()"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
+    # Network configuration if needed
+    # networks:
+    #   - mcp-network
+
+  # Optional: Add a monitoring service
+  # monitoring:
+  #   image: prom/prometheus:latest
+  #   container_name: mcp-monitoring
+  #   ports:
+  #     - "9090:9090"
+  #   volumes:
+  #     - ./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+  #   networks:
+  #     - mcp-network
+
+# Optional: Define custom network
+# networks:
+#   mcp-network:
+#     driver: bridge
+
+# Define volumes for persistent data
+volumes:
+  databases:
+    driver: local
+  logs:
+    driver: local
+  exports:
+    driver: local
