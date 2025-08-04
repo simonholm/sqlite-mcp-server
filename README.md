@@ -180,6 +180,121 @@ This is a single-file implementation designed for simplicity and reliability. Fo
 3. Maintain the single-file design for easy deployment
 4. Add comprehensive error handling for edge cases
 
+## MCP Performance Optimization
+
+### Problem: Claude Desktop Slow Response Times
+
+When using filesystem MCP with large directory monitoring, Claude Desktop can experience severe performance issues including word-by-word typing delays.
+
+### Root Cause Analysis
+Filesystem MCP monitoring directories with high file counts creates massive I/O overhead:
+- User profile directories (50,000+ files)  
+- Cloud sync folders (OneDrive, Dropbox, Google Drive)
+- Development tool caches (.vscode, .cursor, node_modules)
+- Package manager directories (scoop, npm, pip caches)
+
+### Diagnostic Process
+
+#### Step 1: Measure Current File Count
+```powershell
+# Count files in currently monitored directory
+$fileCount = (Get-ChildItem -Path "C:\Users\[username]" -Recurse -ErrorAction SilentlyContinue | Measure-Object).Count
+Write-Host "Total files being monitored: $fileCount"
+
+# Identify largest subdirectories causing overhead
+Get-ChildItem -Path "C:\Users\[username]" -Directory -ErrorAction SilentlyContinue | 
+    ForEach-Object {
+        $dirFileCount = (Get-ChildItem -Path $_.FullName -Recurse -ErrorAction SilentlyContinue | Measure-Object).Count
+        [PSCustomObject]@{
+            Directory = $_.Name
+            FileCount = $dirFileCount
+        }
+    } | Sort-Object FileCount -Descending | Select-Object -First 10
+```
+
+#### Step 2: Test Performance Without MCP
+```json
+{
+  "mcpServers": {}
+}
+```
+Apply this configuration, restart Claude Desktop, and test typing speed.
+
+#### Step 3: Implement Targeted Configuration
+```json
+{
+  "mcpServers": {
+    "filesystem": {
+      "command": "npx",
+      "args": ["@modelcontextprotocol/server-filesystem", "C:\\Users\\[username]\\specific_project_directory"]
+    },
+    "sqlite": {
+      "command": "python",
+      "args": ["C:\\path\\to\\sqlite_mcp_server.py", "C:\\path\\to\\databases"]
+    }
+  }
+}
+```
+
+### Performance Optimization Guidelines
+
+#### Best Practices
+1. **Never monitor entire user directories** - Contains too many files
+2. **Exclude cloud sync folders** - High file counts and constant changes  
+3. **Avoid development tool directories** - Frequent file operations
+4. **Limit to specific project directories** - <1,000 files recommended
+5. **Test incrementally** - Add MCP servers one at a time
+
+#### Configuration File Locations
+- **Windows**: `%APPDATA%\Claude\claude_desktop_config.json`
+- **macOS**: `~/Library/Application Support/Claude/claude_desktop_config.json`
+
+#### Troubleshooting Steps
+1. Disable all MCP servers to establish baseline performance
+2. Enable SQLite MCP only (minimal I/O impact)
+3. Add filesystem MCP with restricted directory scope
+4. Monitor file counts in watched directories
+5. Restart Claude Desktop completely after configuration changes
+
+#### Example Performance Results
+- **Before Optimization**: ~49,000 files monitored, severe typing delays
+- **After Optimization**: ~100 files monitored, normal performance
+- **Performance Improvement**: 99%+ reduction in filesystem overhead
+
+### Diagnostic Script
+Save as `claude_mcp_diagnostic.ps1` for future troubleshooting:
+```powershell
+$logFile = "claude_mcp_diagnostic_log.csv"
+
+if (-not (Test-Path $logFile)) {
+    "Timestamp,Test,ProcessName,CPU_Usage,Memory_MB,Handles,Status" | Out-File -Encoding UTF8 -FilePath $logFile
+}
+
+function Log-Performance {
+    param($testName, $status = "")
+    $timestamp = Get-Date -Format "yyyy-MM-dd HH:mm:ss.fff"
+    $claudeProcess = Get-Process | Where-Object { $_.ProcessName -like "*claude*" }
+    
+    foreach ($proc in $claudeProcess) {
+        $cpu = try { [math]::Round($proc.CPU, 2) } catch { 0 }
+        $mem = try { [math]::Round($proc.WorkingSet64 / 1MB, 1) } catch { 0 }
+        $handles = try { $proc.HandleCount } catch { 0 }
+        
+        "$timestamp,$testName,$($proc.ProcessName),$cpu,$mem,$handles,$status" | Out-File -Append -FilePath $logFile
+    }
+}
+
+# Run diagnostic
+Log-Performance "Baseline" "Started"
+$fileCount = (Get-ChildItem -Path "C:\Users\[username]" -Recurse -ErrorAction SilentlyContinue | Measure-Object).Count
+Write-Host "Files being monitored by filesystem MCP: $fileCount"
+Log-Performance "FileCount" "TotalFiles:$fileCount"
+Write-Host "Diagnostic complete. Check $logFile for results."
+```
+
+---
+*Performance optimization guide added 2025-08-04 - Based on successful resolution of 49K+ file monitoring overhead*
+
 ## Version History
 
 - **v1.0.0**: Initial release with all core features
