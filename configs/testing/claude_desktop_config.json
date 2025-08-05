@@ -1,0 +1,16 @@
+{
+  "mcpServers": {
+    "file-assistant": {
+      "command": "node",
+      "args": ["C:\\mcp-servers\\file-assistant\\server.js"]
+    },
+    "filesystem": {
+      "command": "npx",
+      "args": ["@modelcontextprotocol/server-filesystem", "C:\\Users\\simon"]
+    },
+    "sqlite": {
+      "command": "python",
+      "args": ["C:\\Users\\simon\\mcp-servers\\sqlite\\sqlite_mcp_server_fixed.py", "C:\\Users\\simon\\databases"]
+    }
+  }
+}
