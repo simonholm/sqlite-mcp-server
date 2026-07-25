@@ -10,10 +10,20 @@ on:
 
 jobs:
   test:
-    runs-on: ubuntu-latest
+    runs-on: ${{ matrix.os }}
     strategy:
       matrix:
-        python-version: [3.7, 3.8, 3.9, "3.10", "3.11"]
+        include:
+          - python-version: 3.7
+            os: ubuntu-22.04
+          - python-version: 3.8
+            os: ubuntu-latest
+          - python-version: 3.9
+            os: ubuntu-latest
+          - python-version: "3.10"
+            os: ubuntu-latest
+          - python-version: "3.11"
+            os: ubuntu-latest
     
     steps:
     - uses: actions/checkout@v3
@@ -42,7 +52,7 @@ jobs:
     - name: Test CLI interface
       run: |
         python cli.py --help
-        python cli.py list --db-dir ./test_databases
+        python cli.py --db-dir ./test_databases list
     
     - name: Validate schemas
       run: |
