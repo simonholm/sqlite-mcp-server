@@ -10,11 +10,11 @@ import sqlite3
 import os
 import sys
 import logging
-import re
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Union
 from datetime import datetime
 import hashlib
+from sqlite_identifier import validate_sql_identifier
 
 # Configure logging
 logging.basicConfig(
@@ -48,15 +48,16 @@ class SQLiteConfig:
 class InputValidator:
     """Input validation and sanitization"""
     
-    # Valid database/table name pattern
-    NAME_PATTERN = re.compile(r'^[a-zA-Z][a-zA-Z0-9_-]*$')
-    
     @classmethod
     def validate_name(cls, name: str, max_length: int = 64) -> bool:
         """Validate database/table names"""
         if not name or len(name) > max_length:
             return False
-        return bool(cls.NAME_PATTERN.match(name))
+        try:
+            validate_sql_identifier(name)
+        except ValueError:
+            return False
+        return True
     
     @classmethod
     def validate_path(cls, path: str, base_dir: Path) -> bool:
@@ -430,6 +431,7 @@ class MCPServer:
     async def describe_table(self, db_name: str, table_name: str) -> str:
         """Get table schema information"""
         conn = self.get_connection(db_name)
+        table_name = validate_sql_identifier(table_name, "table name")
         
         cursor = conn.execute(f"PRAGMA table_info({table_name})")
         columns = cursor.fetchall()
@@ -480,6 +482,9 @@ class MCPServer:
         
         if sample_row is None:
             return "CSV file is empty or contains only header."
+        
+        table_name = validate_sql_identifier(table_name, "table name")
+        columns = [validate_sql_identifier(col, "column name") for col in columns]
         
         if overwrite_table:
             conn.execute(f"DROP TABLE IF EXISTS {table_name}")

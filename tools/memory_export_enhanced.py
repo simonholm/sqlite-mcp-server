@@ -14,6 +14,10 @@ from pathlib import Path
 import sys
 import logging
 
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+
+from sqlite_identifier import validate_sql_identifier
+
 # Configure logging
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
@@ -97,14 +101,15 @@ class AdvancedMemoryExporter:
             for obj in schema_objects:
                 obj_dict = dict(obj)
                 if obj["type"] == "table":
+                    table_name = validate_sql_identifier(obj["name"], "table name")
                     # Get table statistics
                     try:
-                        cursor.execute(f"SELECT COUNT(*) FROM {obj['name']}")
+                        cursor.execute(f"SELECT COUNT(*) FROM {table_name}")
                         row_count = cursor.fetchone()[0]
                         obj_dict["row_count"] = row_count
                         
                         # Get column information
-                        cursor.execute(f"PRAGMA table_info({obj['name']})")
+                        cursor.execute(f"PRAGMA table_info({table_name})")
                         columns = [dict(row) for row in cursor.fetchall()]
                         obj_dict["columns"] = columns
                         obj_dict["column_count"] = len(columns)

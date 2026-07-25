@@ -11,9 +11,10 @@
 ### Database Security
 
 #### SQL Injection Prevention
-- **Parameterized Queries**: All SQL operations use prepared statements with parameter binding
-- **Input Validation**: Database and table names validated against strict regex patterns
-- **Query Sanitization**: User inputs are sanitized before logging to prevent information leakage
+- **Parameterized Values**: Tool parameters passed as SQL values are bound through SQLite placeholders such as `?`
+- **Identifier Validation**: Database names, table names, column names, and PRAGMA identifiers interpolated into server-owned SQL must use letters, digits, and underscores, with a letter or underscore first
+- **Privileged Raw SQL Tools**: `execute_sql` and `query_sql` intentionally execute caller-supplied SQL text. Treat access to these tools as privileged database access, not as a general-purpose untrusted input surface
+- **No Shell Execution Path**: SQL and string parameters are not passed to `os.system`, `subprocess`, or shell command strings
 
 #### Access Control
 - **Path Validation**: All file operations are restricted to configured base directories

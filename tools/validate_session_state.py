@@ -9,6 +9,11 @@ import sqlite3
 from datetime import datetime
 from pathlib import Path
 import argparse
+import sys
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+
+from sqlite_identifier import validate_sql_identifier
 
 def validate_session_state(db_directory: str) -> dict:
     """
@@ -74,6 +79,7 @@ def validate_session_state(db_directory: str) -> dict:
             total_records = 0
             for table in tables:
                 try:
+                    table = validate_sql_identifier(table, "table name")
                     cursor.execute(f"SELECT COUNT(*) FROM {table}")
                     count = cursor.fetchone()[0]
                     total_records += count

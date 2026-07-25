@@ -12,6 +12,7 @@ import sys
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Union
 import logging
+from sqlite_identifier import validate_sql_identifier
 
 # MCP Protocol Implementation
 class MCPServer:
@@ -266,6 +267,8 @@ class MCPServer:
     
     def get_db_path(self, db_name: str) -> Path:
         """Get full path for database file"""
+        base_name = db_name[:-3] if db_name.endswith('.db') else db_name
+        validate_sql_identifier(base_name, "database name")
         if not db_name.endswith('.db'):
             db_name += '.db'
         return self.db_directory / db_name
@@ -369,6 +372,7 @@ class MCPServer:
     async def describe_table(self, db_name: str, table_name: str) -> str:
         """Get table schema information"""
         conn = self.get_connection(db_name)
+        table_name = validate_sql_identifier(table_name, "table name")
         
         # Get table info
         cursor = conn.execute(f"PRAGMA table_info({table_name})")
@@ -424,6 +428,9 @@ class MCPServer:
         
         if sample_row is None:
             return "CSV file is empty or contains only header."
+        
+        table_name = validate_sql_identifier(table_name, "table name")
+        columns = [validate_sql_identifier(col, "column name") for col in columns]
         
         # Create table if it doesn't exist or overwrite
         if overwrite_table:

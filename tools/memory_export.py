@@ -12,6 +12,10 @@ from datetime import datetime, timedelta
 from pathlib import Path
 import sys
 
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+
+from sqlite_identifier import validate_sql_identifier
+
 class MemoryExporter:
     """Export database state and activity for external agents"""
     
@@ -40,6 +44,7 @@ class MemoryExporter:
             # Get table details
             table_info = {}
             for table in tables:
+                table = validate_sql_identifier(table, "table name")
                 cursor.execute(f"SELECT COUNT(*) FROM {table}")
                 row_count = cursor.fetchone()[0]
                 
@@ -67,6 +72,7 @@ class MemoryExporter:
     
     def export_recent_data(self, table_name: str, days: int = 30, limit: int = 1000) -> list:
         """Export recent data from a specific table"""
+        table_name = validate_sql_identifier(table_name, "table name")
         conn = sqlite3.connect(str(self.db_path))
         conn.row_factory = sqlite3.Row
         cursor = conn.cursor()
@@ -79,7 +85,7 @@ class MemoryExporter:
             timestamp_col = None
             for col in ['timestamp', 'created_at', 'updated_at', 'date']:
                 if col in columns:
-                    timestamp_col = col
+                    timestamp_col = validate_sql_identifier(col, "column name")
                     break
             
             if timestamp_col:
@@ -173,6 +179,7 @@ class MemoryExporter:
     
     def export_table_to_csv(self, table_name: str, output_path: str, days: int = None) -> str:
         """Export specific table to CSV"""
+        table_name = validate_sql_identifier(table_name, "table name")
         conn = sqlite3.connect(str(self.db_path))
         conn.row_factory = sqlite3.Row
         cursor = conn.cursor()
