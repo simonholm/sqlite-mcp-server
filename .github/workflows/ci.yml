@@ -113,5 +113,5 @@ jobs:
     
     - name: Test workflow
       run: |
-        python cli.py create test_db --db-dir test_databases
+        python cli.py --db-dir test_databases create test_db
         echo "✅ Integration test passed"
