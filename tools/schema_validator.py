@@ -7,6 +7,7 @@ import json
 import jsonschema
 from datetime import datetime
 from pathlib import Path
+from typing import List, Tuple
 
 # Audit log entry schema
 AUDIT_LOG_SCHEMA = {
@@ -42,7 +43,7 @@ class SchemaValidator:
     def __init__(self):
         self.audit_validator = jsonschema.Draft7Validator(AUDIT_LOG_SCHEMA)
     
-    def validate_audit_entry(self, entry: dict) -> tuple[bool, list]:
+    def validate_audit_entry(self, entry: dict) -> Tuple[bool, List[str]]:
         """Validate a single audit log entry"""
         errors = list(self.audit_validator.iter_errors(entry))
         return len(errors) == 0, [str(error) for error in errors]
